@@ -8,31 +8,27 @@ the system is shaped this way and what must stay true. A sentence that a
 behaviour-preserving refactor could make false describes the code, and the
 code is its home.
 
-Each project's **bindings** (its handoff or update-docs skill, or its docs
+A project's **bindings** (its handoff or update-docs skill, or its docs
 index) name its live docs, its always-read files and their ceilings, its
-evidence folders and any extra checks. A binding narrows a rule or says where it
-applies; it never asks for content this standard gives to the code.
+evidence folders and any extra checks. A binding narrows a rule; it never
+asks for what this standard gives to the code.
 
 ## What to document
 
 - **Boundaries and owners**: which part owns a fact or a decision, and what
-  crosses each seam. A flow through several packages is written at its seams
-  (what crosses, what must hold there), never as a tour of each hop.
-- **Invariants**, each with what breaks and what guards it: a test, a type, a
-  lint. An unguarded one says so.
-- **Decisions**: what was chosen, what it beat, and what would reopen it, as
-  the person who decided gave them; a reason nobody gave is asked, never
-  inferred.
+  crosses each seam and must hold there, never a tour of each hop.
+- **Invariants**, each with what breaks and what guards it, or that nothing
+  does.
+- **Decisions**: what was chosen, what it beat and what would reopen it. A
+  reason nobody gave is asked, never inferred.
 - **Routes**: where a reader starts for a question, as a pointer to the file
   or symbol that owns the detail.
-- **Runbooks**: ordered actions with a checkable result and the exact
-  commands.
+- **Runbooks**: ordered actions, exact commands, a checkable result.
 
-Design docs hold what is true now. Proposals hold unbuilt work and open
-questions; evidence (dated specs, records, research) holds how a decision was
-reached, in dated files (`YYYY-MM-DD-name.md`). When a proposal ships, its
-surviving decisions move into the design doc and the proposal stays a dated
-record.
+Design docs hold what is true now, proposals unbuilt work and open questions,
+and dated evidence files (`YYYY-MM-DD-name.md`) how a decision was reached,
+each in its own doc. A shipped proposal's decisions move into the design doc
+and the proposal stays a dated record.
 
 ## What good docs look like
 
@@ -40,17 +36,21 @@ record.
   reached from the index or an instruction file.
 - **A cited number or heading is an address**: numbering never shifts, and a
   superseded entry keeps its number with a pointer to its successor.
-- **Present tense, true at merge.** History lives in git and dated records;
-  a sentence about unbuilt behaviour says it is planned. Whether something
-  serves is asked of the running system.
-- **Each claim names the file or symbol that owns its detail**, and the name
-  resolves.
-- **Sized to the reader's question**: a heading per question; prose for an
-  argument and its reasons; a list for independent entries; a table only
-  where rows are compared; a fenced block for anything run or grepped.
+- **Present tense, true at merge.** History lives in git and dated records:
+  no "now", "no longer" or "added in #N". Unbuilt behaviour is called
+  planned, and whether something serves is asked of the running system.
+- **Rules, not code read aloud or looked up.** Name the owner and the rule,
+  with the file or symbol that holds the detail. Constants, log fields, a
+  function's steps, member lists, directory trees, config keys and command
+  flags stay at their source; keep only what a lookup cannot reach.
+- **No region every change writes**, such as a status page: each change's
+  facts live in its own record.
+- **Sized to the reader's question**: prose for an argument, a list for
+  independent entries, a table only where rows are compared, a fenced block
+  for anything run or grepped.
 - **The always-read path** (the entry doc and instruction files) carries the
-  vocabulary, the boundaries and the traps every session meets. Everything
-  else is reached by a pointer that says when to follow it.
+  vocabulary, boundaries and traps every session meets; the rest sits behind
+  a pointer that says when to follow it.
 
 <example type="avoid">
 The bound is the driver's (SETTLE_BOUND_MS, 25 s; the master clamps it to [0.5, 30] s, and its own DEFAULT_SETTLE_BOUND_MS, 8 s, serves only a hand-made POST).
@@ -63,44 +63,38 @@ A settle that spends its whole bound reads as expired, never refused; the activa
 ## When a change touches the docs
 
 A change earns a doc edit when it changed what a later change owes: a
-boundary or owner moved, an invariant appeared or stopped holding, a decision
-was made or reversed, a route into the code moved. Find these in what the
-work learned that the diff does not show: the review findings fixed, the
-guards added, what the person decided, and what the first attempt got wrong.
-Most changes do none of these, and the pass ends with no design-doc edit; a
-record the bindings name, such as an owed read, is still written.
+boundary or owner moved, an invariant appeared, stopped holding or was found
+unguarded, a decision was made or reversed, a route into the code moved. Look
+in what the work learned that the diff does not show: the review findings
+fixed, the guards added, what the person decided, what the first attempt got
+wrong. Most changes do none of these, and the pass ends with no design-doc
+edit; a record the bindings name is still written.
 
-When a change makes a sentence false, apply the refactor test. A sentence
-that described code is cut to the rule it carried, or deleted. A sentence
-that states an obligation the code now breaks is a regression or a changed
-design: ask which, never silently match either side.
+The edit follows the kind of change:
+
+- **A sentence the change made false** gets the refactor test. One that
+  described code is cut to the rule it carried, or deleted, never brought up
+  to date. One that states an obligation the code now breaks is a regression
+  or a changed design: ask which, never silently match either side.
+- **Something was retired or removed:** live docs read as if it never
+  existed. Its section, its vocabulary and every pointer to it go, and no
+  sentence says it is gone. A fact that holds without it stays, stated on
+  its own, and so does a decision that names it as what was beaten. Dated
+  records stay, and a numbered entry keeps its number.
+- **A subsystem that stands on its own was built or replaced:** it gets one
+  doc as its home, new if none fits, and what other docs said about it
+  becomes a pointer.
+- **A boundary, invariant or decision was added or revised:** it goes in the
+  section that owns it, rewritten so the section states the present design
+  whole. An entry added beneath an older account leaves two accounts;
+  numbered entries keep their numbers.
+
+Then re-read each doc you touched from the top, as its next reader: one
+current reference, with nothing that only makes sense to someone who watched
+this change. Before committing, run `doc-check` (the update-docs skill's
+script) on the bindings' live docs.
 
 A production read a change still owes is one marker in that change's own
 record, `**Closing read owed** (#PR) — ready when: <condition>. Read:
 <predicate>.`, closed by a verdict comment on that PR; nothing keeps a list
 of the open set.
-
-## Anti-patterns, and what replaces each
-
-- **Code read aloud**: a symbol in parentheses after each clause, a
-  constant's value, a log field, one function's steps, a list naming every
-  member. Name the owner and the rule its members obey.
-- **A cache of the environment**: a directory tree, a config's keys, a
-  command's flags. Point at the source; keep only what a lookup cannot reach.
-- **Changelog prose**: "now", "no longer", "added in #N", a dated status
-  line. State the present; the change belongs in git.
-- **A region every change writes**: a status page, a list of landings. Each
-  change's facts live in its own record.
-- **Sediment**: a description brought up to date each time the code moves.
-  Cut it to its rule the first time it goes stale.
-- **One doc as plan, log and reference at once.** Keep present, proposed and
-  evidence in separate docs.
-
-## Checks
-
-`doc-check` (the update-docs skill's script) fails on a live doc that grew
-without naming the obligation it now carries, a dead path or code name, and a
-`§` reference that resolves nowhere, in either direction; it lists wording
-candidates without failing; each candidate is fixed or kept for a stated
-reason. Run it with the bindings' live-doc pathspecs before committing, and
-re-read each changed doc whole.
