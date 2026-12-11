@@ -1,13 +1,13 @@
 $ envoy version
 exit 0
 --- stdout
-envoy 0.16.1
+envoy 0.16.2
 --- stderr
 
 $ envoy --version
 exit 0
 --- stdout
-envoy 0.16.1
+envoy 0.16.2
 --- stderr
 
 $ envoy -v

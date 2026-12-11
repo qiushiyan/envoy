@@ -576,3 +576,11 @@ each workaround.
   pass: what a quota or network failure looks like in the stream (only a
   `--print-timeout` stop has shown `AGY_ERROR` on stderr with exit 3), whether
   the rule survives a compaction, and whether any brief nears 192 KB.
+- **2026-12-11 — GPT-6.3 Astra needs codex-cli 0.177.1.** One `codex exec -m
+  gpt-6.3-astra` turn per version on a ChatGPT login: 0.169.0, 0.172.0,
+  0.175.0, 0.176.0 and 0.177.0 fail with "model is not supported when using
+  Codex with a ChatGPT account", and 0.177.1 answers on the same login, so the
+  words blame the account where the client is too old. One live envoy turn on
+  `codex:gpt-6.3-astra:high` ended ok on 0.177.1. What stands (0.16.2): the
+  engine still names no model; the run help, the missing-voice refusal and the
+  pins name `gpt-6.3-astra` as the skills now dispatch.
