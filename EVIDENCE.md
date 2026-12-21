@@ -604,6 +604,7 @@ each workaround.
   them reviews. The reason for the refusal holds for the continued
   conversation alone. What stands (0.16.3): the file goes to the conversations
   the roster starts, a `note:` names each continued one it differs from, and a
-  roster that starts none is still refused. Compare next pass: whether a
+  roster that starts none is still refused. 0.16.4 rewords the note, which
+  told the caller to change prompts already sent. Compare next pass: whether a
   caller acts on the note when the new rules matter to the continued reader,
   and whether any round still drops the flag.

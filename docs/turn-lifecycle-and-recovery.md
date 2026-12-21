@@ -238,11 +238,11 @@ conversation never takes a different `--instructions-file`, or any when it
 started without, since the session would go on holding its first text while the
 record named another. A roster that also starts a conversation gives the file
 to that one and names the continued ones it differs from in a `note:`; a roster
-that starts none refuses it, since nothing would receive it. Held by
+that starts none refuses it, since nothing would receive it. A turn's prompt
+can add to the rules for that turn but not reliably lift one; a changed rule is
+a new conversation. Held by
 `TestMixedRosterGivesChangedInstructionsToNewConversationsOnly` and
-`TestContinuationRefusesChangedOrAddedInstructions`. A turn's prompt can add to
-the rules for that turn but not reliably lift one; a changed rule is a new
-conversation.
+`TestContinuationRefusesChangedOrAddedInstructions`.
 
 Rejected:
 

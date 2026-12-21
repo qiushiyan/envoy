@@ -236,12 +236,14 @@ func InstructionsDiffer(source string) string {
 }
 
 // InstructionsKept tells the caller of a roster that both starts and continues
-// conversations which of the continued ones do not hold --instructions-file.
+// conversations which of the continued ones do not hold --instructions-file,
+// having started with another text or with none. It prints once the prompts are
+// sent, so it points at the next one.
 func InstructionsKept(sources []string) string {
 	refs := make([]string, len(sources))
 	for i, s := range sources {
 		refs[i] = "@" + s
 	}
-	return "--instructions-file went to the new conversations only. These continue on what they started with, instructions " +
-		"that differ from it or none: " + strings.Join(refs, ", ") + ". What they need from the file goes in their prompts."
+	return "--instructions-file went to the new conversations only. Each of these keeps what it started with, which is " +
+		"not this file: " + strings.Join(refs, ", ") + ". If the difference matters to one, put it in that conversation's next prompt."
 }

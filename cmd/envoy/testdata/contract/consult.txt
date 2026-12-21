@@ -376,7 +376,7 @@ fan-out: 2 turns · hard cap 45m each
 member codex-gpt-6.3-astra: model gpt-6.3-astra · effort high · dir $HOME/.local/state/envoy/jobs/repo-<key>/review-r3/codex-gpt-6.3-astra · continues $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/codex-gpt-6.3-astra
 member claude-claude-opus-5-6: model claude-opus-5-6 · effort (provider default) · dir $HOME/.local/state/envoy/jobs/repo-<key>/review-r3/claude-claude-opus-5-6 · standing instructions
 baseline: <base>
-note: --instructions-file went to the new conversations only. These continue on what they started with, instructions that differ from it or none: @$HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/codex-gpt-6.3-astra. What they need from the file goes in their prompts.
+note: --instructions-file went to the new conversations only. Each of these keeps what it started with, which is not this file: @$HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/codex-gpt-6.3-astra. If the difference matters to one, put it in that conversation's next prompt.
 stop: kill -INT <pid>
 next: let this command run to completion — it exits once every member is done — then collect the job once: envoy collect '$HOME/.local/state/envoy/jobs/repo-<key>/review-r3' · that single command returns every member's result
 

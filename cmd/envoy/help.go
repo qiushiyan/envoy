@@ -108,14 +108,15 @@ starts, instead of in each turn's prompt. The provider receives them as
 system-level text, codex as its developer_instructions setting, replacing any
 in its own config. Every turn that continues the conversation passes them
 again from the job's records, so the session keeps them after its context is
-compacted; a turn's prompt never needs to repeat them. A conversation keeps
-the instructions it started with, because the session would go on holding its
-first text. So beside continued conversations the file goes to the new ones,
-and a note names each continued one it differs from. With only continued ones
-a different file is refused, as is any file for one that started without. A
-turn's prompt can add to them for that turn, but not reliably lift one: the
-model weighs system-level text above the prompt, so a changed rule takes a new
-conversation.`},
+compacted; a turn's prompt never needs to repeat them.
+
+A conversation keeps the instructions it started with, or none, because its
+session would go on holding its first text. A job that starts one conversation
+and continues another gives the file to the new one, and a note names the
+continued one when the file is not what it holds. A job that only continues
+refuses such a file. A turn's prompt can add a rule for that turn, but not
+reliably lift one: the model weighs system-level text above the prompt, so a
+changed rule takes a new conversation.`},
 		{Title: "Running providers through a launcher", Body: `ENVOY_CODEX_CMD, ENVOY_CLAUDE_CMD and ENVOY_AGY_CMD replace the bare provider
 command with a prefix. One possible launcher is headroom:
   export ENVOY_CODEX_CMD="headroom launch --vendor codex --"

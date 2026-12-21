@@ -91,9 +91,8 @@ job's, given to every conversation the roster starts, while each continued
 member keeps its own conversation's. A file that differs from a continued
 member's is named in a `note:` when the roster starts a conversation, and
 refused when it starts none (`docs/turn-lifecycle-and-recovery.md`
-§ Continuation). A round
-therefore continues every member with the instructions its own conversation
-started with.
+§ Continuation). A round therefore continues every member with the
+instructions its own conversation started with.
 
 What the rule admits next is bounded by the same test: a per-member cap would
 be supervision; a per-member tree contradicts the one-tree roster; per-member
