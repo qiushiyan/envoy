@@ -1,7 +1,8 @@
 package job
 
 import (
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -80,16 +81,16 @@ type Meta struct {
 	// ResumedFrom is the job dir whose conversation this turn continues;
 	// absent for a fresh conversation. It is the source a faithful
 	// re-dispatch names again.
-	ResumedFrom *string `json:"resumedFrom,omitempty"`
+	ResumedFrom *string `json:"resumedFrom,omitzero"`
 	// Caller is the dispatching session's identity as its harness exported
 	// it; absent when none was exported, and in older records. It scopes what
 	// a job name means to that caller and is never inherited by a continuation.
-	Caller *string `json:"caller,omitempty"`
+	Caller *string `json:"caller,omitzero"`
 	// InstructionsSha256 is the digest of the standing instructions this turn
 	// was sent, archived beside it as instructions.md; absent when the
 	// conversation has none, and in older records. It is what tells an archive
 	// that was lost from one that never existed.
-	InstructionsSha256  *string       `json:"instructionsSha256,omitempty"`
+	InstructionsSha256  *string       `json:"instructionsSha256,omitzero"`
 	SessionLockConflict *LockConflict `json:"sessionLockConflict"`
 	StartedAt           string        `json:"startedAt"`
 	EndedAt             *string       `json:"endedAt"`
@@ -117,7 +118,7 @@ type Meta struct {
 	// the provider's process group after the provider itself had exited: its
 	// own action on the tree, never a stop of the turn, which ended the
 	// provider's way. Absent when nothing was left, and in older records.
-	ResidualCleanupStartedAt  *string `json:"residualCleanupStartedAt,omitempty"`
+	ResidualCleanupStartedAt  *string `json:"residualCleanupStartedAt,omitzero"`
 	LastHeartbeatAt           *string `json:"lastHeartbeatAt"`
 	ProviderTerminalAt        *string `json:"providerTerminalAt"`
 	ProviderTerminalEventType *string `json:"providerTerminalEventType"`
@@ -131,7 +132,7 @@ type Meta struct {
 	// (proc.DirLock) for as long as it ran, so whether it is still running
 	// is read from that claim rather than from a PID a later process may
 	// reuse. Absent in older records, and when the claim could not be taken.
-	RunnerLock bool `json:"runnerLock,omitempty"`
+	RunnerLock bool `json:"runnerLock,omitzero"`
 	// ConnectionErrors counts the provider's own connection-error events over
 	// the turn. Non-nil only for a driver that observes them (a zero count is
 	// a real observation); nil means the driver never looked.
@@ -143,7 +144,7 @@ type Meta struct {
 	Failure      *Failure `json:"failure"`
 	ResultKind   string   `json:"resultKind"`
 	CollectedAt  *string  `json:"collectedAt"`
-	ReconciledAt *string  `json:"reconciledAt,omitempty"`
+	ReconciledAt *string  `json:"reconciledAt,omitzero"`
 }
 
 // MetaSchemaVersion is the schema of a turn record; MetaSchemaInstructed is
@@ -184,8 +185,15 @@ func (m *Meta) UsesLauncher() bool {
 }
 
 // Marshal renders the canonical on-disk form.
-func (m *Meta) Marshal() ([]byte, error) {
-	data, err := json.MarshalIndent(m, "", "  ")
+func (m *Meta) Marshal() ([]byte, error) { return marshalRecord(m) }
+
+// marshalRecord renders a record as every engine has written it: indented, a
+// list never filled as null, U+2028 escaped. What a provider or its stderr
+// said can hold bytes that are not UTF-8; U+FFFD stands in for them, since a
+// record that did not write would lose the turn.
+func marshalRecord(record any) ([]byte, error) {
+	data, err := json.Marshal(record, jsontext.WithIndent("  "), json.FormatNilSliceAsNull(true),
+		jsontext.AllowInvalidUTF8(true), jsontext.EscapeForJS(true))
 	if err != nil {
 		return nil, err
 	}

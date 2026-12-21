@@ -1,7 +1,7 @@
 package provider
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"os"
 	"path/filepath"
 	"slices"
@@ -416,6 +416,30 @@ func TestClaudeArrayAndNoiseTolerance(t *testing.T) {
 	}
 	if activity != 2 {
 		t.Fatalf("array must record one activity per object, got %d", activity)
+	}
+}
+
+// A provider's answer survives what its line holds beside it, or in it: half
+// a surrogate pair, a byte that is not UTF-8, a name given twice. Losing the
+// line would end a finished turn without its result.
+func TestAnAnswerSurvivesAStrangeLine(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	const said, want = `cut \ud83d and caf` + "\xe9", "cut \ufffd and caf\ufffd"
+	for name, lines := range map[string][]string{
+		"claude": {`{"type":"result","subtype":"success","uuid":"a","uuid":"b","result":"` + said + `"}`},
+		"codex":  {`{"type":"item.completed","id":"a","id":"b","item":{"type":"agent_message","text":"` + said + `"}}`, `{"type":"turn.completed"}`},
+		"agy":    {`{"event":"result","at":"a","at":"b","result":{"conversation_id":"c","status":"SUCCESS","response":"` + said + `"}}`},
+	} {
+		d, err := New(name, Options{}, job.Workspace{Dir: t.TempDir()}, time.Now())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, line := range lines {
+			d.Feed(line)
+		}
+		if out := d.Conclude(ExitInfo{Code: new(0)}); out.Status != job.StatusOK || out.Text != want {
+			t.Errorf("%s: %s %q, want ok %q", name, out.Status, out.Text, want)
+		}
 	}
 }
 

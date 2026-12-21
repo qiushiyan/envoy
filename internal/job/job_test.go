@@ -328,6 +328,46 @@ func TestMetaRoundTripAndSchemaRefusal(t *testing.T) {
 	}
 }
 
+// A record's bytes are read by the steward, by other engines and by a person:
+// what never happened is absent, what is recorded as empty is not, a list
+// never filled is null, and words that are not UTF-8 do not stop the write.
+func TestARecordsBytes(t *testing.T) {
+	said := "caf\xe9\u2028x"
+	group, err := (&Group{SchemaVersion: GroupSchemaVersion, Caller: new("")}).Marshal()
+	if want := `{
+  "schemaVersion": 2,
+  "startedAt": "",
+  "cwd": "",
+  "timeoutMin": 0,
+  "gitBaseline": null,
+  "members": null,
+  "caller": ""
+}
+`; err != nil || string(group) != want {
+		t.Errorf("group.json = %s, %v; want %s", group, err, want)
+	}
+	meta, err := (&Meta{
+		Caller: new(""), ResumedFrom: new(""), InstructionsSha256: new(""), ResidualCleanupStartedAt: new(""), ReconciledAt: new(""),
+		Failure:             &Failure{Cause: CauseSpawnFailed, Message: new(""), Code: new(""), LastErrorEvent: new(""), StderrTail: []string{said}},
+		SessionLockConflict: &LockConflict{SessionID: "s", Error: new("")},
+	}).Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`"caller": ""`, `"resumedFrom": ""`, `"instructionsSha256": ""`, `"residualCleanupStartedAt": ""`, `"reconciledAt": ""`,
+		`"message": ""`, `"code": ""`, `"lastErrorEvent": ""`, `"error": ""`,
+		`"providerArgv": null`, `"caf` + "\ufffd" + `\u2028x"`,
+	} {
+		if !strings.Contains(string(meta), want) {
+			t.Errorf("meta.json lacks %s:\n%s", want, meta)
+		}
+	}
+	if strings.Contains(string(meta), "runnerLock") {
+		t.Errorf("a runner that held no claim must record none:\n%s", meta)
+	}
+}
+
 func run(t *testing.T, dir string, name string, args ...string) {
 	t.Helper()
 	cmd := exec.Command(name, args...)

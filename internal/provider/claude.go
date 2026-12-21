@@ -1,7 +1,8 @@
 package provider
 
 import (
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -99,7 +100,7 @@ func (c *claude) Feed(line string) []Event {
 		return nil
 	}
 	var parsed any
-	if err := json.Unmarshal([]byte(trimmed), &parsed); err != nil {
+	if err := decode(trimmed, &parsed); err != nil {
 		// Keep foreign/malformed output in raw.log; a later valid result can
 		// still complete the turn, and the raw protocol stays diagnosable.
 		return nil
@@ -482,7 +483,7 @@ func claudeTranscript(sessionID string, since time.Time) *transcriptResult {
 			continue
 		}
 		var record map[string]any
-		if json.Unmarshal([]byte(raw), &record) != nil {
+		if decode(raw, &record) != nil {
 			continue
 		}
 		typ := str(record, "type")
@@ -502,6 +503,13 @@ func claudeTranscript(sessionID string, since time.Time) *transcriptResult {
 }
 
 // ---------- loosely-typed JSON access ----------
+
+// decode reads one line a provider wrote. Half a surrogate pair, a byte that
+// is not UTF-8 or a name given twice, in what a tool printed or a model said,
+// does not lose the line: a lost one can be the turn's result.
+func decode(line string, v any) error {
+	return json.Unmarshal([]byte(line), v, jsontext.AllowInvalidUTF8(true), jsontext.AllowDuplicateNames(true))
+}
 
 func str(m map[string]any, key string) string {
 	s, _ := m[key].(string)

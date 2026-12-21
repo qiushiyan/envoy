@@ -1,7 +1,6 @@
 package provider
 
 import (
-	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -138,7 +137,7 @@ func (a *agy) Feed(line string) []Event {
 		return nil
 	}
 	var event map[string]any
-	if err := json.Unmarshal([]byte(trimmed), &event); err != nil {
+	if err := decode(trimmed, &event); err != nil {
 		return nil // foreign output stays in raw.log
 	}
 	typ := str(event, "event")
@@ -343,7 +342,7 @@ func agyTranscriptModel(conversation string, since time.Time) string {
 			continue
 		}
 		var step map[string]any
-		if json.Unmarshal([]byte(raw), &step) != nil || str(step, "type") != "PLANNER_RESPONSE" {
+		if decode(raw, &step) != nil || str(step, "type") != "PLANNER_RESPONSE" {
 			continue
 		}
 		at, err := time.Parse(time.RFC3339, str(step, "created_at"))

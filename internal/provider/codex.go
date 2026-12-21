@@ -1,7 +1,6 @@
 package provider
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -140,7 +139,7 @@ func (c *codex) Feed(line string) []Event {
 		return nil
 	}
 	var parsed any
-	if err := json.Unmarshal([]byte(line), &parsed); err != nil {
+	if err := decode(line, &parsed); err != nil {
 		return nil // JSONL can carry non-JSON noise; it's in raw.log if it matters
 	}
 	event, isObject := parsed.(map[string]any)

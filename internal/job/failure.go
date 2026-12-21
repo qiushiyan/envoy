@@ -14,16 +14,16 @@ type Failure struct {
 	// Message is the provider's own failure verdict, its explanation of a
 	// refusal, or the error that stopped a spawn; absent when the provider
 	// gave no words.
-	Message *string `json:"message,omitempty"`
+	Message *string `json:"message,omitzero"`
 	// Code is the provider's own name for its verdict, where it gives one
 	// (claude's result subtype, or the category of a refusal).
-	Code *string `json:"code,omitempty"`
+	Code *string `json:"code,omitzero"`
 	// StderrTail is the last few non-empty lines of the command's stderr, for
 	// an exit that left no result.
 	StderrTail []string `json:"stderrTail,omitempty"`
 	// LastErrorEvent is the provider's last transient error event, for an
 	// exit that left no result.
-	LastErrorEvent *string `json:"lastErrorEvent,omitempty"`
+	LastErrorEvent *string `json:"lastErrorEvent,omitzero"`
 	// Stream is what the run had observed of the provider's stream at the
 	// instant the cap fired, before any teardown output.
 	Stream *StreamSample `json:"stream,omitempty"`
@@ -70,7 +70,7 @@ type LockConflict struct {
 	// not is still never reclaimed: its provider may outlive it.
 	HolderLive bool `json:"holderLive"`
 	// Error is a lock failure that was not a conflict.
-	Error *string `json:"error,omitempty"`
+	Error *string `json:"error,omitzero"`
 }
 
 // LockHolder is the turn a session lock names.

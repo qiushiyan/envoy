@@ -1,7 +1,7 @@
 package job
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"io/fs"
 	"os"
@@ -35,24 +35,18 @@ type Group struct {
 	// like the tree and the cap; absent when the harness exported none. The
 	// manifest carries it because a fan-out must be attributable before any
 	// member has written a record.
-	Caller *string `json:"caller,omitempty"`
+	Caller *string `json:"caller,omitzero"`
 	// RunnerPid is the process supervising the fan-out; every member runs in
 	// it. A member the roster names with no record may still start while it
 	// lives and never will once it is gone. Absent in older manifests.
-	RunnerPid int `json:"runnerPid,omitempty"`
+	RunnerPid int `json:"runnerPid,omitzero"`
 	// RunnerLock records that the supervising process held its claim on the
 	// fan-out directory for as long as it ran; see Meta.RunnerLock.
-	RunnerLock bool `json:"runnerLock,omitempty"`
+	RunnerLock bool `json:"runnerLock,omitzero"`
 }
 
 // Marshal renders the canonical on-disk form.
-func (g *Group) Marshal() ([]byte, error) {
-	data, err := json.MarshalIndent(g, "", "  ")
-	if err != nil {
-		return nil, err
-	}
-	return append(data, '\n'), nil
-}
+func (g *Group) Marshal() ([]byte, error) { return marshalRecord(g) }
 
 // WriteFile atomically replaces the fan-out's group.json.
 func (g *Group) WriteFile(path string) error {
