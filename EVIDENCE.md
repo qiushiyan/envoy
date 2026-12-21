@@ -584,3 +584,10 @@ each workaround.
   `codex:gpt-6.3-astra:high` ended ok on 0.177.1. What stands (0.16.2): the
   engine still names no model; the run help, the missing-voice refusal and the
   pins name `gpt-6.3-astra` as the skills now dispatch.
+- **2026-12-21 — `opus` follows the client, and an exact id outruns it.** One
+  bare `claude -p` turn each (not through envoy): Claude Code 2.1.354 runs
+  `opus` as `claude-opus-5-6`; 2.1.353 runs `opus` as `claude-opus-5-5` but
+  answers `--model claude-opus-5-6`, printing `unrecognized_model` on stderr
+  with exit 0. On 2.1.354 one account's first launch still resolved `opus` to
+  5.5, and the next to 5.6. What stands (0.16.2): the skills dispatch the exact
+  id, the engine names no model, and the pins name `claude-opus-5-6`.
