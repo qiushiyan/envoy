@@ -33,7 +33,7 @@ an explicit `--model`), land in `providerReportedModel`. Alias translation
 provider's, it changes under the engine's feet, and the first disagreement
 would be a silent model substitution. The request and the observation are
 never compared to conclude anything either: `opus` resolving to
-`claude-opus-5` is the provider's own aliasing, so a mismatch cannot prove a
+`claude-opus-5-6` is the provider's own aliasing, so a mismatch cannot prove a
 substitution and never gates behavior.
 
 Effort takes native provider vocabulary only, validated before spawn, because

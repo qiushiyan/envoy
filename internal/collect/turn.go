@@ -161,7 +161,7 @@ func (t turn) writePreamble(w io.Writer, diagnostic, section bool) {
 	// actually resolved, show that observation too.
 	//
 	// The two are deliberately NOT compared to decide whether to print. A
-	// requested `opus` against a reported `claude-opus-5` is the provider's own
+	// requested `opus` against a reported `claude-opus-5-6` is the provider's own
 	// alias resolution — the mapping envoy refuses to own precisely because it
 	// is the provider's and moves under the engine's feet — so string
 	// inequality cannot tell an honest resolution from a substitution. Calling

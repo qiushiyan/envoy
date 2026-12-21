@@ -320,15 +320,15 @@ func TestContracts(t *testing.T) {
 		// seating a consult member warm beside a cold voice, and the consult
 		// skill's Carbon voice.
 		{"consult", func(w *world, b *strings.Builder) {
-			w.step(b, nil, "run", "consult-r1", "--with", "codex:gpt-6.3-astra:high", "--with", "claude:claude-opus-5-5", "--prompt-file", w.path("brief.md"), "--timeout-min", "30")
+			w.step(b, nil, "run", "consult-r1", "--with", "codex:gpt-6.3-astra:high", "--with", "claude:claude-opus-5-6", "--prompt-file", w.path("brief.md"), "--timeout-min", "30")
 			w.step(b, nil, "collect", "consult-r1")
 			w.step(b, nil, "run", "consult-r2", "--with", "claude:claude-fable-5-1="+w.path("critique.md"), "--with", "codex:gpt-6.3-astra:high="+w.path("survey.md"), "--timeout-min", "30")
 			w.step(b, nil, "collect", "consult-r2")
 			w.step(b, nil, "run", "consult-r3", "--with", "@consult-r1="+w.path("round2.md"), "--timeout-min", "30")
 			w.step(b, nil, "collect", "consult-r3")
-			w.step(b, nil, "run", "review-r1", "--with", "@consult-r1/codex-gpt-6.3-astra", "--with", "claude:claude-opus-5-5", "--prompt-file", w.path("brief.md"), "--baseline", w.base, "--timeout-min", "45")
+			w.step(b, nil, "run", "review-r1", "--with", "@consult-r1/codex-gpt-6.3-astra", "--with", "claude:claude-opus-5-6", "--prompt-file", w.path("brief.md"), "--baseline", w.base, "--timeout-min", "45")
 			w.step(b, nil, "collect", "review-r1")
-			w.step(b, nil, "run", "review-r2", "--with", "@consult-r1/codex-gpt-6.3-astra="+w.path("full.md"), "--with", "claude:claude-opus-5-5="+w.path("goal.md"), "--baseline", w.base, "--timeout-min", "45")
+			w.step(b, nil, "run", "review-r2", "--with", "@consult-r1/codex-gpt-6.3-astra="+w.path("full.md"), "--with", "claude:claude-opus-5-6="+w.path("goal.md"), "--baseline", w.base, "--timeout-min", "45")
 			w.step(b, nil, "collect", "review-r2")
 			// The consult skill's Carbon voice beside the default, on the
 			// skill's standing instructions, then a round that continues both.
@@ -347,7 +347,7 @@ func TestContracts(t *testing.T) {
 		// a continuation refused because another live turn holds the session.
 		{"steward", func(w *world, b *strings.Builder) {
 			first, second := w.path("steward/turn-1"), w.path("steward/turn-2")
-			w.step(b, nil, "run", first, "--prompt-file", w.path("brief.md"), "--with", "claude:claude-opus-5-5:high", "--allow-write", "--cwd", w.repo, "--timeout-min", "30", "--max-budget-usd", "0.50", "--instructions-file", w.path("rules.md"))
+			w.step(b, nil, "run", first, "--prompt-file", w.path("brief.md"), "--with", "claude:claude-opus-5-6:high", "--allow-write", "--cwd", w.repo, "--timeout-min", "30", "--max-budget-usd", "0.50", "--instructions-file", w.path("rules.md"))
 			w.step(b, nil, "collect", first)
 			w.step(b, nil, "run", second, "--prompt-file", w.path("next.md"), "--with", "@"+first, "--allow-write", "--cwd", w.repo, "--timeout-min", "30")
 			w.step(b, nil, "collect", second)

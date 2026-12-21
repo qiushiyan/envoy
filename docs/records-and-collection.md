@@ -143,7 +143,7 @@ Rejected, each a rule that would fire on the wrong cases (`EVIDENCE.md`,
   the price of a block whose shape no one can predict.
 - **Printing the settings line when the provider's reported model differs
   from the requested one.** It looks like reporting a substitution, but `opus`
-  against `claude-opus-5` is the provider's own alias resolution — the mapping
+  against `claude-opus-5-6` is the provider's own alias resolution — the mapping
   this engine refuses to own — so inequality cannot tell resolution from
   substitution, and the exception would fire on the most ordinary dispatch
   there is.

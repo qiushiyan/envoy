@@ -1,16 +1,16 @@
-$ envoy run consult-r1 --with codex:gpt-6.3-astra:high --with claude:claude-opus-5-5 --prompt-file $HOME/brief.md --timeout-min 30
+$ envoy run consult-r1 --with codex:gpt-6.3-astra:high --with claude:claude-opus-5-6 --prompt-file $HOME/brief.md --timeout-min 30
 exit 0
 --- stdout
 job: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1
 fan-out: 2 turns · hard cap 30m each
 member codex-gpt-6.3-astra: model gpt-6.3-astra · effort high · dir $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/codex-gpt-6.3-astra
-member claude-claude-opus-5-5: model claude-opus-5-5 · effort (provider default) · dir $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-5
+member claude-claude-opus-5-6: model claude-opus-5-6 · effort (provider default) · dir $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-6
 stop: kill -INT <pid>
 next: let this command run to completion — it exits once every member is done — then collect the job once: envoy collect '$HOME/.local/state/envoy/jobs/repo-<key>/consult-r1' · that single command returns every member's result
 
 status: ok — all 2 turns returned a result
 member codex-gpt-6.3-astra: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/codex-gpt-6.3-astra/result.md
-member claude-claude-opus-5-5: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-5/result.md
+member claude-claude-opus-5-6: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-6/result.md
 group: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/group.json
 next: Collect the fan-out: envoy collect '$HOME/.local/state/envoy/jobs/repo-<key>/consult-r1' — it prints every member's result in one block.
 --- stderr
@@ -20,7 +20,7 @@ exit 0
 --- stdout
 fan-out: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1
 status: ok — all 2 turns returned a result
-members: codex-gpt-6.3-astra ok · claude-claude-opus-5-5 ok
+members: codex-gpt-6.3-astra ok · claude-claude-opus-5-6 ok
 resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/consult-r1' --timeout-min 30 --prompt-file <your-follow-up.md>
 
 === member codex-gpt-6.3-astra ===
@@ -34,11 +34,11 @@ fake provider result
 
 next: result.md above is this turn's return value — use it in the step that dispatched it.
 
-=== member claude-claude-opus-5-5 ===
-job: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-5
+=== member claude-claude-opus-5-6 ===
+job: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-6
 status: ok
 duration: 0m · cost $0.01
-resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-5' --timeout-min 30 --prompt-file <your-follow-up.md>
+resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-6' --timeout-min 30 --prompt-file <your-follow-up.md>
 
 --- result.md ---
 fake provider result
@@ -104,13 +104,13 @@ exit 0
 job: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r3
 fan-out: 2 turns · hard cap 30m each
 member codex-gpt-6.3-astra: model gpt-6.3-astra · effort high · dir $HOME/.local/state/envoy/jobs/repo-<key>/consult-r3/codex-gpt-6.3-astra · continues $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/codex-gpt-6.3-astra
-member claude-claude-opus-5-5: model claude-opus-5-5 · effort (provider default) · dir $HOME/.local/state/envoy/jobs/repo-<key>/consult-r3/claude-claude-opus-5-5 · continues $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-5
+member claude-claude-opus-5-6: model claude-opus-5-6 · effort (provider default) · dir $HOME/.local/state/envoy/jobs/repo-<key>/consult-r3/claude-claude-opus-5-6 · continues $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-6
 stop: kill -INT <pid>
 next: let this command run to completion — it exits once every member is done — then collect the job once: envoy collect '$HOME/.local/state/envoy/jobs/repo-<key>/consult-r3' · that single command returns every member's result
 
 status: ok — all 2 turns returned a result
 member codex-gpt-6.3-astra: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/consult-r3/codex-gpt-6.3-astra/result.md
-member claude-claude-opus-5-5: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/consult-r3/claude-claude-opus-5-5/result.md
+member claude-claude-opus-5-6: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/consult-r3/claude-claude-opus-5-6/result.md
 group: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r3/group.json
 next: Collect the fan-out: envoy collect '$HOME/.local/state/envoy/jobs/repo-<key>/consult-r3' — it prints every member's result in one block.
 --- stderr
@@ -120,7 +120,7 @@ exit 0
 --- stdout
 fan-out: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r3
 status: ok — all 2 turns returned a result
-members: codex-gpt-6.3-astra ok · claude-claude-opus-5-5 ok
+members: codex-gpt-6.3-astra ok · claude-claude-opus-5-6 ok
 resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/consult-r3' --timeout-min 30 --prompt-file <your-follow-up.md>
 
 === member codex-gpt-6.3-astra ===
@@ -135,12 +135,12 @@ fake provider result
 
 next: result.md above is this turn's return value — use it in the step that dispatched it.
 
-=== member claude-claude-opus-5-5 ===
-job: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r3/claude-claude-opus-5-5
+=== member claude-claude-opus-5-6 ===
+job: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r3/claude-claude-opus-5-6
 status: ok
 duration: 0m · cost $0.01
-resumed-from: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-5
-resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/consult-r3/claude-claude-opus-5-5' --timeout-min 30 --prompt-file <your-follow-up.md>
+resumed-from: $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/claude-claude-opus-5-6
+resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/consult-r3/claude-claude-opus-5-6' --timeout-min 30 --prompt-file <your-follow-up.md>
 
 --- result.md ---
 fake provider result
@@ -150,20 +150,20 @@ next: result.md above is this turn's return value — use it in the step that di
 next: the member results above are this fan-out's return value — use them in the step that dispatched it.
 --- stderr
 
-$ envoy run review-r1 --with @consult-r1/codex-gpt-6.3-astra --with claude:claude-opus-5-5 --prompt-file $HOME/brief.md --baseline <base> --timeout-min 45
+$ envoy run review-r1 --with @consult-r1/codex-gpt-6.3-astra --with claude:claude-opus-5-6 --prompt-file $HOME/brief.md --baseline <base> --timeout-min 45
 exit 0
 --- stdout
 job: $HOME/.local/state/envoy/jobs/repo-<key>/review-r1
 fan-out: 2 turns · hard cap 45m each
 member codex-gpt-6.3-astra: model gpt-6.3-astra · effort high · dir $HOME/.local/state/envoy/jobs/repo-<key>/review-r1/codex-gpt-6.3-astra · continues $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/codex-gpt-6.3-astra
-member claude-claude-opus-5-5: model claude-opus-5-5 · effort (provider default) · dir $HOME/.local/state/envoy/jobs/repo-<key>/review-r1/claude-claude-opus-5-5
+member claude-claude-opus-5-6: model claude-opus-5-6 · effort (provider default) · dir $HOME/.local/state/envoy/jobs/repo-<key>/review-r1/claude-claude-opus-5-6
 baseline: <base>
 stop: kill -INT <pid>
 next: let this command run to completion — it exits once every member is done — then collect the job once: envoy collect '$HOME/.local/state/envoy/jobs/repo-<key>/review-r1' · that single command returns every member's result
 
 status: ok — all 2 turns returned a result
 member codex-gpt-6.3-astra: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/review-r1/codex-gpt-6.3-astra/result.md
-member claude-claude-opus-5-5: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/review-r1/claude-claude-opus-5-5/result.md
+member claude-claude-opus-5-6: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/review-r1/claude-claude-opus-5-6/result.md
 group: $HOME/.local/state/envoy/jobs/repo-<key>/review-r1/group.json
 next: Collect the fan-out: envoy collect '$HOME/.local/state/envoy/jobs/repo-<key>/review-r1' — it prints every member's result in one block.
 --- stderr
@@ -173,7 +173,7 @@ exit 0
 --- stdout
 fan-out: $HOME/.local/state/envoy/jobs/repo-<key>/review-r1
 status: ok — all 2 turns returned a result
-members: codex-gpt-6.3-astra ok · claude-claude-opus-5-5 ok
+members: codex-gpt-6.3-astra ok · claude-claude-opus-5-6 ok
 resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/review-r1' --timeout-min 45 --prompt-file <your-follow-up.md>
 
 --- git since baseline <base> (in $HOME/repo) ---
@@ -193,11 +193,11 @@ fake provider result
 
 next: result.md above is this turn's return value — use it in the step that dispatched it.
 
-=== member claude-claude-opus-5-5 ===
-job: $HOME/.local/state/envoy/jobs/repo-<key>/review-r1/claude-claude-opus-5-5
+=== member claude-claude-opus-5-6 ===
+job: $HOME/.local/state/envoy/jobs/repo-<key>/review-r1/claude-claude-opus-5-6
 status: ok
 duration: 0m · cost $0.01
-resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/review-r1/claude-claude-opus-5-5' --timeout-min 45 --prompt-file <your-follow-up.md>
+resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/review-r1/claude-claude-opus-5-6' --timeout-min 45 --prompt-file <your-follow-up.md>
 
 --- result.md ---
 fake provider result
@@ -207,20 +207,20 @@ next: result.md above is this turn's return value — use it in the step that di
 next: the member results above are this fan-out's return value — use them in the step that dispatched it.
 --- stderr
 
-$ envoy run review-r2 --with @consult-r1/codex-gpt-6.3-astra=$HOME/full.md --with claude:claude-opus-5-5=$HOME/goal.md --baseline <base> --timeout-min 45
+$ envoy run review-r2 --with @consult-r1/codex-gpt-6.3-astra=$HOME/full.md --with claude:claude-opus-5-6=$HOME/goal.md --baseline <base> --timeout-min 45
 exit 0
 --- stdout
 job: $HOME/.local/state/envoy/jobs/repo-<key>/review-r2
 fan-out: 2 turns · hard cap 45m each
 member codex-gpt-6.3-astra: model gpt-6.3-astra · effort high · dir $HOME/.local/state/envoy/jobs/repo-<key>/review-r2/codex-gpt-6.3-astra · continues $HOME/.local/state/envoy/jobs/repo-<key>/consult-r1/codex-gpt-6.3-astra
-member claude-claude-opus-5-5: model claude-opus-5-5 · effort (provider default) · dir $HOME/.local/state/envoy/jobs/repo-<key>/review-r2/claude-claude-opus-5-5
+member claude-claude-opus-5-6: model claude-opus-5-6 · effort (provider default) · dir $HOME/.local/state/envoy/jobs/repo-<key>/review-r2/claude-claude-opus-5-6
 baseline: <base>
 stop: kill -INT <pid>
 next: let this command run to completion — it exits once every member is done — then collect the job once: envoy collect '$HOME/.local/state/envoy/jobs/repo-<key>/review-r2' · that single command returns every member's result
 
 status: ok — all 2 turns returned a result
 member codex-gpt-6.3-astra: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/review-r2/codex-gpt-6.3-astra/result.md
-member claude-claude-opus-5-5: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/review-r2/claude-claude-opus-5-5/result.md
+member claude-claude-opus-5-6: ok · result $HOME/.local/state/envoy/jobs/repo-<key>/review-r2/claude-claude-opus-5-6/result.md
 group: $HOME/.local/state/envoy/jobs/repo-<key>/review-r2/group.json
 next: Collect the fan-out: envoy collect '$HOME/.local/state/envoy/jobs/repo-<key>/review-r2' — it prints every member's result in one block.
 --- stderr
@@ -230,7 +230,7 @@ exit 0
 --- stdout
 fan-out: $HOME/.local/state/envoy/jobs/repo-<key>/review-r2
 status: ok — all 2 turns returned a result
-members: codex-gpt-6.3-astra ok · claude-claude-opus-5-5 ok
+members: codex-gpt-6.3-astra ok · claude-claude-opus-5-6 ok
 resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/review-r2' --timeout-min 45 --prompt-file <your-follow-up.md>
 
 --- git since baseline <base> (in $HOME/repo) ---
@@ -250,11 +250,11 @@ fake provider result
 
 next: result.md above is this turn's return value — use it in the step that dispatched it.
 
-=== member claude-claude-opus-5-5 ===
-job: $HOME/.local/state/envoy/jobs/repo-<key>/review-r2/claude-claude-opus-5-5
+=== member claude-claude-opus-5-6 ===
+job: $HOME/.local/state/envoy/jobs/repo-<key>/review-r2/claude-claude-opus-5-6
 status: ok
 duration: 0m · cost $0.01
-resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/review-r2/claude-claude-opus-5-5' --timeout-min 45 --prompt-file <your-follow-up.md>
+resume: envoy run <new-job-name> --with @'$HOME/.local/state/envoy/jobs/repo-<key>/review-r2/claude-claude-opus-5-6' --timeout-min 45 --prompt-file <your-follow-up.md>
 
 --- result.md ---
 fake provider result

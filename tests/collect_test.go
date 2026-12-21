@@ -13,7 +13,7 @@ import (
 // stamp, the selection flags, reconciliation, and the recovery index.
 
 // A reported model that differs from the requested one is not evidence of a
-// substitution: `opus` against `claude-opus-5` is the provider's own alias
+// substitution: `opus` against `claude-opus-5-6` is the provider's own alias
 // resolution, the mapping envoy refuses to own because it is the provider's to
 // change. String inequality cannot tell that apart from a real substitution, so
 // the block does not try — treating the difference as a surprise would be
