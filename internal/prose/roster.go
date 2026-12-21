@@ -234,3 +234,14 @@ func InstructionsDiffer(source string) string {
 		"but not reliably lift one, since the provider weighs system-level text above the prompt; a changed rule needs "+
 		"a new conversation.", source, job.Workspace{Dir: source}.InstructionsPath(), instructionsCarry)
 }
+
+// InstructionsKept tells the caller of a roster that both starts and continues
+// conversations which of the continued ones do not hold --instructions-file.
+func InstructionsKept(sources []string) string {
+	refs := make([]string, len(sources))
+	for i, s := range sources {
+		refs[i] = "@" + s
+	}
+	return "--instructions-file went to the new conversations only. These continue on what they started with, instructions " +
+		"that differ from it or none: " + strings.Join(refs, ", ") + ". What they need from the file goes in their prompts."
+}

@@ -292,7 +292,7 @@ func TestFanOutMembersCarryTheirOwnInstructions(t *testing.T) {
 
 // A roster seating a new conversation beside a continued one gives the
 // roster's instructions to the new one, and lets the continued one keep its
-// own — and only its own, so a file that differs from them is refused.
+// own.
 func TestMixedRosterKeepsEachConversationsInstructions(t *testing.T) {
 	e := newEnv(t).set("ENVOY_FAKE_SCENARIO", "success").
 		set("ENVOY_FAKE_SESSION_ID_CODEX", "codex-session").
@@ -325,6 +325,68 @@ func TestMixedRosterKeepsEachConversationsInstructions(t *testing.T) {
 			t.Fatalf("%s instructions.md = %q", m, got)
 		}
 	}
+}
+
+// A file that differs from what a continued conversation holds still reaches
+// the conversations the roster starts: the caller's rules changed between two
+// rounds, and refusing would send the new reader out without any. The
+// continued ones keep what they hold, a bare one stays bare, the dispatch says
+// so, and the next round carries each on with its own.
+func TestMixedRosterGivesChangedInstructionsToNewConversationsOnly(t *testing.T) {
+	e := newEnv(t).set("ENVOY_FAKE_SCENARIO", "success").
+		set("ENVOY_FAKE_SESSION_ID_CODEX", "codex-session").
+		set("ENVOY_FAKE_SESSION_ID_CLAUDE", "claude-session")
+	prompt := writePrompt(t, t.TempDir())
+	changed := writeInstructions(t, "rule B\n")
+
+	for _, c := range []struct {
+		name, held string
+		started    []string
+	}{
+		{"ruled", "rule A\n", []string{"--instructions-file", writeInstructions(t, "rule A\n")}},
+		{"bare", "", nil},
+	} {
+		src := filepath.Join(t.TempDir(), c.name)
+		if res := runEnvoy(t, e, runArgs(prompt, src, append([]string{"--with", "claude"}, c.started...)...)...); res.code != 0 {
+			t.Fatalf("%s: exit = %d\nstderr:\n%s", c.name, res.code, res.stderr)
+		}
+		mixed := filepath.Join(t.TempDir(), "mixed")
+		res := runEnvoy(t, e, runArgs(prompt, mixed, "--with", "@"+src, "--with", "codex", "--instructions-file", changed)...)
+		if res.code != 0 {
+			t.Fatalf("%s: mixed exit = %d\nstderr:\n%s", c.name, res.code, res.stderr)
+		}
+		mustContain(t, "dispatch block", res.stdout, "note: --instructions-file went to the new conversations only", "@"+src)
+		round := filepath.Join(t.TempDir(), "round")
+		if res := runEnvoy(t, e, runArgs(prompt, round, "--with", "@"+mixed)...); res.code != 0 {
+			t.Fatalf("%s: round exit = %d\nstderr:\n%s", c.name, res.code, res.stderr)
+		}
+		for _, dir := range []string{mixed, round} {
+			if got := readFile(t, filepath.Join(dir, "codex", "instructions.md")); got != "rule B\n" {
+				t.Fatalf("%s: %s codex instructions.md = %q, want the changed rules", c.name, dir, got)
+			}
+			archive := filepath.Join(dir, "claude", "instructions.md")
+			if c.held == "" {
+				if _, err := os.Stat(archive); !os.IsNotExist(err) {
+					t.Fatalf("%s: %s gave a bare conversation instructions", c.name, dir)
+				}
+			} else if got := readFile(t, archive); got != c.held {
+				t.Fatalf("%s: %s claude instructions.md = %q, want its own", c.name, dir, got)
+			}
+		}
+	}
+
+	// With no conversation to start, nothing would receive the file.
+	a, b := filepath.Join(t.TempDir(), "a"), filepath.Join(t.TempDir(), "b")
+	for dir, voice := range map[string]string{a: "claude", b: "codex"} {
+		if res := runEnvoy(t, e, runArgs(prompt, dir, "--with", voice, "--instructions-file", writeInstructions(t, "rule A\n"))...); res.code != 0 {
+			t.Fatalf("exit = %d\nstderr:\n%s", res.code, res.stderr)
+		}
+	}
+	res := runEnvoy(t, e, runArgs(prompt, filepath.Join(t.TempDir(), "r2"), "--with", "@"+a, "--with", "@"+b, "--instructions-file", changed)...)
+	if res.code != 3 {
+		t.Fatalf("continued-only exit = %d, want 3\nstderr:\n%s", res.code, res.stderr)
+	}
+	mustContain(t, "refusal", res.stderr, "--instructions-file differs from the standing instructions")
 }
 
 // The identical retry repeats the dispatch it replaces: a turn that started

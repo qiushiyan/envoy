@@ -591,3 +591,19 @@ each workaround.
   with exit 0. On 2.1.354 one account's first launch still resolved `opus` to
   5.5, and the next to 5.6. What stands (0.16.2): the skills dispatch the exact
   id, the engine names no model, and the pins name `claude-opus-5-6`.
+- **2026-12-21 — a changed rules file cost the new reader its rules.** The
+  review skill continues the consultant and starts a fresh reader in one job,
+  with one `--instructions-file`. When that file had changed since the
+  consult, the engine refused the whole roster, and the skill's way past it
+  was to drop the flag, which started the fresh reader with none: its record
+  carries no `instructionsSha256` (`planner-connects-from-files-d261aa16`,
+  `review-r1`, 20:41 UTC, half an hour after the file changed). It read the
+  file only because its prompt said to. Six such refusals from 2026-11-16 to
+  2026-12-21, all on mini2, in a search of all three machines' transcripts. Store, mini2, since
+  2026-12-01: 110 of 711 rounds mix new and continued conversations, 108 of
+  them reviews. The reason for the refusal holds for the continued
+  conversation alone. What stands (0.16.3): the file goes to the conversations
+  the roster starts, a `note:` names each continued one it differs from, and a
+  roster that starts none is still refused. Compare next pass: whether a
+  caller acts on the note when the new rules matter to the continued reader,
+  and whether any round still drops the flag.

@@ -88,8 +88,10 @@ Rejected shapes:
 
 Standing instructions do not attach to a voice. `--instructions-file` is the
 job's, given to every conversation the roster starts, while each continued
-member keeps its own conversation's — matched by the flag when one is passed,
-or refused (`docs/turn-lifecycle-and-recovery.md` § Continuation). A round
+member keeps its own conversation's. A file that differs from a continued
+member's is named in a `note:` when the roster starts a conversation, and
+refused when it starts none (`docs/turn-lifecycle-and-recovery.md`
+§ Continuation). A round
 therefore continues every member with the instructions its own conversation
 started with.
 

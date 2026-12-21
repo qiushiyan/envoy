@@ -49,7 +49,7 @@ func TestHelpPagesTeach(t *testing.T) {
 			"write intent and standing instructions from the job's own records", // carried on by a continuation
 			"so the session keeps them after its context is compacted",          // why they ride every turn
 			"never needs to repeat them",
-			"and refuses a different one",
+			"beside continued conversations the file goes to the new ones",
 			"but not reliably lift one",
 			"replacing any in its own config", // codex's developer_instructions
 			`ENVOY_CODEX_CMD="headroom launch --vendor codex --"`,

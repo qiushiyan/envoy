@@ -42,6 +42,7 @@ type Turn struct {
 // a second copy. The prompt is per turn and is not shared.
 type Options struct {
 	Turns  []Turn
+	Note   string // what the caller must know about how the roster was read, "" = nothing
 	OutDir string // the fan-out directory, already reserved by the caller
 	Stdout io.Writer
 	Stderr io.Writer
@@ -190,6 +191,9 @@ func printDispatchBlock(opts Options, gw job.GroupWorkspace) {
 	}
 	if shared.Baseline != "" {
 		fmt.Fprintf(w, "baseline: %s\n", shared.Baseline)
+	}
+	if opts.Note != "" {
+		fmt.Fprintf(w, "note: %s\n", opts.Note)
 	}
 	// Every member runs in this process, so one stop covers the set.
 	fmt.Fprintf(w, "stop: %s\n", prose.StopCommand(os.Getpid()))

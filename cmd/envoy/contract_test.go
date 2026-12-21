@@ -336,6 +336,9 @@ func TestContracts(t *testing.T) {
 			w.step(b, nil, "collect", "consult-r4")
 			w.step(b, nil, "run", "consult-r5", "--with", "@consult-r4="+w.path("round2.md"), "--timeout-min", "30")
 			w.step(b, nil, "collect", "consult-r5")
+			// The review skill after its standing instructions changed: the
+			// consultant keeps what it started with, the new reader gets the file.
+			w.step(b, nil, "run", "review-r3", "--with", "@consult-r1/codex-gpt-6.3-astra", "--with", "claude:claude-opus-5-6", "--prompt-file", w.path("brief.md"), "--instructions-file", w.path("rules.md"), "--baseline", w.base, "--timeout-min", "45")
 		}},
 		// The delegate skill: a write turn on a baseline.
 		{"delegate", func(w *world, b *strings.Builder) {

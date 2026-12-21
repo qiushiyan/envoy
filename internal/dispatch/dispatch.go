@@ -47,7 +47,8 @@ import (
 // job starts: system-level text the provider receives beside each turn's
 // prompt, archived in the job directory and passed again on every turn that
 // continues the conversation. A conversation keeps the instructions it
-// started with, so on a continued voice the file must match them.
+// started with, so a file that differs reaches only the new ones, and is
+// refused when the job starts none.
 type Request struct {
 	Job              string
 	With             []string
@@ -126,7 +127,7 @@ func Run(req Request) (code int, err error) {
 	}
 
 	caller := job.CallerFromEnv()
-	turns, err := resolveTurns(req, instructions, invocationCwd, caller, timeoutMin)
+	turns, note, err := resolveTurns(req, instructions, invocationCwd, caller, timeoutMin)
 	if msg, storeFailed := collect.Unresolvable(err); storeFailed {
 		return job.ExitInfra, errors.New(msg)
 	}
@@ -178,7 +179,7 @@ func Run(req Request) (code int, err error) {
 		releaseIfUnstarted(dir)
 		return code, nil
 	}
-	code = fan.Run(fan.Options{Turns: turns, OutDir: dir, Stdout: req.Stdout, Stderr: req.Stderr})
+	code = fan.Run(fan.Options{Turns: turns, Note: note, OutDir: dir, Stdout: req.Stdout, Stderr: req.Stderr})
 	releaseIfUnstarted(dir)
 	return code, nil
 }

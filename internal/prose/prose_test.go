@@ -411,6 +411,11 @@ func TestContinueVocabulary(t *testing.T) {
 		}
 	}
 
+	kept := InstructionsKept([]string{"/jobs/a", "/jobs/b/codex"})
+	if want := "--instructions-file went to the new conversations only. These continue on what they started with, instructions " +
+		"that differ from it or none: @/jobs/a, @/jobs/b/codex. What they need from the file goes in their prompts."; kept != want {
+		t.Fatalf("kept-instructions note = %q, want %q", kept, want)
+	}
 }
 
 // A held name says nothing ran, that collecting the name reads the other job,

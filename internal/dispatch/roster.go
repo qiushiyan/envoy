@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/qiushiyan/envoy/internal/collect"
@@ -47,18 +48,20 @@ type voice struct {
 // the resolver's own error (collect.Unresolvable), which no change to the command
 // fixes. instructions is the roster's standing instructions, read from
 // --instructions-file ("" = none).
-func resolveTurns(req Request, instructions, invocationCwd, caller string, timeoutMin float64) ([]fan.Turn, error) {
+//
+// note is what the caller must know about how the roster was read, "" = nothing.
+func resolveTurns(req Request, instructions, invocationCwd, caller string, timeoutMin float64) (turns []fan.Turn, note string, err error) {
 	var voices []voice
 	for _, seat := range req.With {
 		seated, err := seatVoices(seat, req, invocationCwd, caller)
 		if err != nil {
-			return nil, err
+			return nil, "", err
 		}
 		voices = append(voices, seated...)
 	}
 	shared, err := shareRoster(voices, req, instructions, timeoutMin)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	if shared.cwd == "" {
 		shared.cwd = invocationCwd
@@ -66,7 +69,7 @@ func resolveTurns(req Request, instructions, invocationCwd, caller string, timeo
 	shared.cwd = absOrSelf(shared.cwd)
 
 	taken := map[string]bool{}
-	turns := make([]fan.Turn, len(voices))
+	turns = make([]fan.Turn, len(voices))
 	for i, v := range voices {
 		if v.source == "" {
 			v.instructions = instructions
@@ -92,7 +95,10 @@ func resolveTurns(req Request, instructions, invocationCwd, caller string, timeo
 			},
 		}
 	}
-	return turns, nil
+	if len(shared.keepOwn) > 0 {
+		note = prose.InstructionsKept(shared.keepOwn)
+	}
+	return turns, note, nil
 }
 
 // seatVoices resolves one --with seat into the voices it seats, each with
@@ -151,12 +157,15 @@ func seatVoices(seat string, req Request, invocationCwd, caller string) ([]voice
 type roster struct {
 	cwd, baseline string // "" = not chosen and not inherited
 	allowWrite    bool
+	// keepOwn names the continued conversations whose standing instructions
+	// are not the roster's.
+	keepOwn []string
 }
 
 // shareRoster applies the roster checks: one conversation once; one tree and
 // one anchor across every continued voice unless the caller chose them;
-// standing instructions, when the roster names them, equal to every continued
-// conversation's own; and write intent only on a single voice. Write intent is
+// standing instructions only where a conversation can take them; and write
+// intent only on a single voice. Write intent is
 // checked after expansion: a roster is read-only unless it is one voice, and a
 // continued write conversation keeps its intent only by continuing alone.
 //
@@ -165,12 +174,15 @@ type roster struct {
 // takes whatever that launch passed, so an added or changed text would leave
 // the record naming one text while the session holds another until a moment
 // no one can observe. The same text again is no change, and a caller that
-// passes it on every turn is accepted.
+// passes it on every turn is accepted. A different text goes to the
+// conversations the roster starts, and is refused when it starts none, since
+// nothing would receive it.
 func shareRoster(voices []voice, req Request, instructions string, timeoutMin float64) (roster, error) {
 	shared := roster{cwd: req.Cwd, baseline: req.Baseline}
 	sessions := map[string]string{}
 	inheritedCwdFrom, inheritedBaselineFrom := "", ""
 	var writeSources []string
+	startsOne := slices.ContainsFunc(voices, func(v voice) bool { return v.source == "" })
 	for _, v := range voices {
 		if v.session == "" {
 			continue
@@ -179,11 +191,15 @@ func shareRoster(voices []voice, req Request, instructions string, timeoutMin fl
 			return roster{}, errors.New(prose.DuplicateConversation(v.session, prev, v.source))
 		}
 		sessions[v.session] = v.source
-		if instructions != "" && v.instructions == "" {
-			return roster{}, errors.New(prose.InstructionsAdded(v.source))
-		}
 		if instructions != "" && v.instructions != instructions {
-			return roster{}, errors.New(prose.InstructionsDiffer(v.source))
+			switch {
+			case startsOne:
+				shared.keepOwn = append(shared.keepOwn, v.source)
+			case v.instructions == "":
+				return roster{}, errors.New(prose.InstructionsAdded(v.source))
+			default:
+				return roster{}, errors.New(prose.InstructionsDiffer(v.source))
+			}
 		}
 		if v.allowWrite {
 			writeSources = append(writeSources, v.source)

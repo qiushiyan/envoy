@@ -233,12 +233,16 @@ passed: a launch without the rules leaves the session without them, and later
 launches passing them cannot restore them until the next compaction
 (`EVIDENCE.md`, 2026-10-11); agy's behaviour after a compaction has not been
 read. So the engine, not the caller, passes them on every launch of every
-provider, from the records. The same rule makes the text fixed: a
-continuation accepts `--instructions-file` only when it matches the inherited
-text, and refuses a different one, or any for a conversation that started
-without, since the session would go on holding its first text while the
-record named another. A turn's prompt can add to the rules for that turn but
-not reliably lift one; a changed rule is a new conversation.
+provider, from the records. The same rule makes the text fixed: a continued
+conversation never takes a different `--instructions-file`, or any when it
+started without, since the session would go on holding its first text while the
+record named another. A roster that also starts a conversation gives the file
+to that one and names the continued ones it differs from in a `note:`; a roster
+that starts none refuses it, since nothing would receive it. Held by
+`TestMixedRosterGivesChangedInstructionsToNewConversationsOnly` and
+`TestContinuationRefusesChangedOrAddedInstructions`. A turn's prompt can add to
+the rules for that turn but not reliably lift one; a changed rule is a new
+conversation.
 
 Rejected:
 
@@ -249,6 +253,9 @@ Rejected:
   rest of the transcript, and one probe's summary dropped them.
 - **Accepting a changed text and recording it:** the record would name text the
   session does not hold, until a compaction no one can predict.
+- **Refusing a mixed roster whose file differs:** the caller's way past it was
+  to drop the flag, which started the new conversation with no rules at all
+  (`EVIDENCE.md`, 2026-12-21).
 
 Eligibility has one definition, `continuationOf` in `internal/collect`,
 consulted by collect's `resume:` line, the fan-out's set-level line and
