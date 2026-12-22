@@ -14,7 +14,7 @@ import (
 )
 
 // The contract suite: what envoy's callers read, byte for byte. Each scenario
-// runs the invocation shapes a caller uses — the consult, review and delegate
+// runs the invocation shapes a caller uses — the consult and review
 // skills' dispatch lines, the planlab steward's run argv (including the
 // `lock error:` line it greps on exit 3), claude-steps' run, collect and block
 // lines, `envoy pending` and `envoy version` — over a fixture world against
@@ -340,7 +340,7 @@ func TestContracts(t *testing.T) {
 			// consultant keeps what it started with, the new reader gets the file.
 			w.step(b, nil, "run", "review-r3", "--with", "@consult-r1/codex-gpt-6.3-astra", "--with", "claude:claude-opus-5-6", "--prompt-file", w.path("brief.md"), "--instructions-file", w.path("rules.md"), "--baseline", w.base, "--timeout-min", "45")
 		}},
-		// The delegate skill: a write turn on a baseline.
+		// A write turn on a baseline.
 		{"delegate", func(w *world, b *strings.Builder) {
 			w.step(b, nil, "run", "delegate-r1", "--with", "codex:gpt-6.2-sol:xhigh", "--allow-write", "--baseline", w.base, "--prompt-file", w.path("brief.md"), "--timeout-min", "180")
 			w.step(b, nil, "collect", "delegate-r1")
